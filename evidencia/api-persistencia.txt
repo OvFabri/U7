@@ -1,0 +1,15 @@
+Verificación de persistencia HTTP en PostgreSQL (resumen de respuestas observadas)
+
+Con solo V1 aplicada:
+POST /api/v1/alumnos (A001, Ada Lovelace) -> 201 Created, Location: /api/v1/alumnos/1
+POST /api/v1/alumnos (G002, Grace Hopper) -> 201 Created, Location: /api/v1/alumnos/2
+GET /api/v1/alumnos -> aparecen ambos registros
+
+Después de reiniciar la aplicación con Flyway normal:
+GET /api/v1/alumnos -> siguen apareciendo A001 y G002
+PUT /api/v1/alumnos/1 con nombre Ada Byron -> 200 OK
+
+Después de otro reinicio:
+GET /api/v1/alumnos -> A001 conserva Ada Byron y G002 conserva Grace Hopper
+
+Evidencia SQL: flyway_schema_history registró las versiones 1 y 2 con success=true; pg_constraint mostró ck_alumnos_nombre_no_vacio; SELECT sobre alumnos confirmó las dos filas conservadas.
